@@ -9,20 +9,16 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: Set up Xcode
-      run: sudo xcode-select -switch /Applications/Xcode_15.4.app/Contents/Developer
-
     - name: Compile Swift sources
       run: |
         mkdir -p build/Payload/RunaAI.app
-        
-        # Компиляция всех Swift-файлов в исполняемый бинарник под iOS 12+ (arm64)
+
         xcrun --sdk iphoneos swiftc \
           -target arm64-apple-ios12.0 \
           -emit-executable \
