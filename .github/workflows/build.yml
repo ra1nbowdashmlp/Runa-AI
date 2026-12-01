@@ -12,35 +12,16 @@ jobs:
     runs-on: macos-latest
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Build Xcode project
-      run: |
-        mkdir -p build/ipa/Payload
+      - name: Run build_ipa.sh
+        run: |
+          chmod +x build_ipa.sh
+          ./build_ipa.sh
 
-        xcodebuild \
-          -project RunaAI.xcodeproj \
-          -scheme RunaAI \
-          -configuration Release \
-          -sdk iphoneos \
-          -derivedDataPath build/DerivedData \
-          CODE_SIGN_IDENTITY="" \
-          CODE_SIGNING_REQUIRED=NO \
-          CODE_SIGNING_ALLOWED=NO \
-          build
-
-        APP_PATH=$(find build/DerivedData/Build/Products/Release-iphoneos -name "*.app" -maxdepth 1 | head -n 1)
-        echo "Found app: $APP_PATH"
-        cp -R "$APP_PATH" build/ipa/Payload/
-
-    - name: Package IPA
-      run: |
-        cd build/ipa
-        zip -r ../RunaAI.ipa Payload
-
-    - name: Upload IPA Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: RunaAI-ipa
-        path: build/RunaAI.ipa
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RunaAI-ipa
+          path: "**/*.ipa"
