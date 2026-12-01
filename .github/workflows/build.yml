@@ -15,9 +15,6 @@ jobs:
       - name: Xcode version
         run: xcodebuild -version
 
-      - name: Install ldid
-        run: brew install ldid
-
       - name: Build and sign IPA (with entitlements)
         run: |
           chmod +x build_ipa.sh
@@ -26,7 +23,7 @@ jobs:
       - name: Verify entitlements are inside the IPA
         run: |
           unzip -q RunaAI.ipa -d _check
-          ldid -e _check/Payload/RunaAI.app/RunaAI
+          codesign -d --entitlements :- _check/Payload/RunaAI.app
           rm -rf _check
 
       - name: Upload IPA
