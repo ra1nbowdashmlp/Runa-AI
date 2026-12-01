@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run build_ipa.sh
+      - name: Build IPA
         run: |
           chmod +x build_ipa.sh
           ./build_ipa.sh
@@ -24,4 +24,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: RunaAI-ipa
-          path: "**/*.ipa"
+          path: build/RunaAI.ipa
