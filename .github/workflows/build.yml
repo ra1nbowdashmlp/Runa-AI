@@ -1,27 +1,37 @@
-name: Build Runa AI IPA
+name: Build IPA
 
 on:
+  workflow_dispatch:      # manual run: Actions tab -> Build IPA -> Run workflow
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-  workflow_dispatch:
+    branches: [ main, master ]
 
 jobs:
   build:
     runs-on: macos-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build IPA
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Build and sign IPA (with entitlements)
         run: |
           chmod +x build_ipa.sh
           ./build_ipa.sh
 
-      - name: Upload IPA Artifact
+      - name: Verify entitlements are inside the IPA
+        run: |
+          unzip -q RunaAI.ipa -d _check
+          ldid -e _check/Payload/RunaAI.app/RunaAI
+          rm -rf _check
+
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: RunaAI-ipa
-          path: build/RunaAI.ipa
+          path: RunaAI.ipa
+          if-no-files-found: error
