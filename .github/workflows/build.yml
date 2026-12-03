@@ -15,6 +15,15 @@ jobs:
       - name: Xcode version
         run: xcodebuild -version
 
+      - name: List project files (sanity check)
+        run: |
+          echo "--- Swift sources ---"
+          ls -la RunaAI/*.swift
+          echo "--- Alternate icon PNGs ---"
+          ls -la RunaAI/AltIcons
+          echo "--- App icon asset sets ---"
+          ls RunaAI/Assets.xcassets | grep AppIcon
+
       - name: Build and sign IPA (with entitlements)
         run: |
           chmod +x build_ipa.sh
@@ -23,7 +32,10 @@ jobs:
       - name: Verify entitlements are inside the IPA
         run: |
           unzip -q RunaAI.ipa -d _check
+          echo "--- entitlements ---"
           codesign -d --entitlements :- _check/Payload/RunaAI.app
+          echo "--- alternate icons bundled ---"
+          ls _check/Payload/RunaAI.app | grep -i AppIcon
           rm -rf _check
 
       - name: Upload IPA
@@ -32,3 +44,11 @@ jobs:
           name: RunaAI-ipa
           path: RunaAI.ipa
           if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RunaAI-build-log
+          path: build/*.log
+          if-no-files-found: ignore
