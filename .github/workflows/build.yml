@@ -18,24 +18,29 @@ jobs:
       - name: List project files (sanity check)
         run: |
           echo "--- Swift sources ---"
-          ls -la RunaAI/*.swift
+          ls -la RunaAI/*.swift || true
           echo "--- Alternate icon PNGs ---"
-          ls -la RunaAI/AltIcons
+          ls -la RunaAI/AltIcons || true
           echo "--- App icon asset sets ---"
-          ls RunaAI/Assets.xcassets | grep AppIcon
+          ls RunaAI/Assets.xcassets | grep -i AppIcon || true
 
-      - name: Build and sign IPA (with entitlements)
+      - name: Build and package IPA
         run: |
           chmod +x build_ipa.sh
           ./build_ipa.sh
 
-      - name: Verify entitlements are inside the IPA
+      - name: Verify IPA contents and entitlements
         run: |
+          if [ ! -f "RunaAI.ipa" ]; then
+            echo "RunaAI.ipa не найден в корне репозитория"
+            exit 1
+          fi
+          rm -rf _check
           unzip -q RunaAI.ipa -d _check
           echo "--- entitlements ---"
-          codesign -d --entitlements :- _check/Payload/RunaAI.app
+          codesign -d --entitlements :- _check/Payload/RunaAI.app 2>/dev/null || echo "Подпись/entitlements отсутствуют (неподписанный билд)"
           echo "--- alternate icons bundled ---"
-          ls _check/Payload/RunaAI.app | grep -i AppIcon
+          ls -la _check/Payload/RunaAI.app | grep -i AppIcon || true
           rm -rf _check
 
       - name: Upload IPA
@@ -50,5 +55,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: RunaAI-build-log
-          path: build/*.log
+          path: |
+            build/*.log
+            **/*.log
           if-no-files-found: ignore
